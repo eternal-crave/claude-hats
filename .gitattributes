@@ -1,0 +1,5 @@
+# Windows scripts keep Windows line endings in checkouts and in GitHub's "Download ZIP".
+* text=auto
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.cs  text eol=crlf
