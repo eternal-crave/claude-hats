@@ -54,7 +54,9 @@ if (-not $OutputFile -and (Test-CAInsideClaude $app.FamilyName)) {
         if ($kv.Value -is [System.Management.Automation.SwitchParameter]) { if ($kv.Value.IsPresent) { "-$($kv.Key)" } }
         else { "-$($kv.Key) " + (ConvertTo-CAArg ([string]$kv.Value)) }
     }
-    $cmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ' + (ConvertTo-CAArg $PSCommandPath) +
+    # Through a headless console: where Windows Terminal is the default terminal, a plain
+    # powershell.exe would get a visible Terminal window that -WindowStyle Hidden can't hide.
+    $cmd = (ConvertTo-CAArg (Join-Path $env:WINDIR 'System32\conhost.exe')) + ' --headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File ' + (ConvertTo-CAArg $PSCommandPath) +
         ' ' + ($argText -join ' ') + ' -OutputFile ' + (ConvertTo-CAArg $out)
     $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmd; CurrentDirectory = $sourceDir }
     if ($r.ReturnValue -ne 0) { Stop-Install "Couldn't start the installer outside Claude (code $($r.ReturnValue))." }

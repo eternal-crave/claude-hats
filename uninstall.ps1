@@ -39,7 +39,8 @@ if (-not $OutputFile -and $family -and (Test-CAInsideClaude $family)) {
         if ($kv.Value -is [System.Management.Automation.SwitchParameter]) { if ($kv.Value.IsPresent) { "-$($kv.Key)" } }
         else { "-$($kv.Key) " + (ConvertTo-CAArg ([string]$kv.Value)) }
     }
-    $cmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ' + (ConvertTo-CAArg $PSCommandPath) +
+    # Through a headless console, so no Terminal window opens (see install.ps1).
+    $cmd = (ConvertTo-CAArg (Join-Path $env:WINDIR 'System32\conhost.exe')) + ' --headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File ' + (ConvertTo-CAArg $PSCommandPath) +
         ' ' + ($argText -join ' ') + ' -OutputFile ' + (ConvertTo-CAArg $out)
     $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmd; CurrentDirectory = $CAHome }
     if ($r.ReturnValue -ne 0) { Stop-Uninstall "Couldn't start outside Claude (code $($r.ReturnValue))." }
