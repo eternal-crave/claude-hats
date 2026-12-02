@@ -65,6 +65,9 @@ Colours: `purple`, `blue`, `teal`, `green`, `pink`, `red`, `gold`, or a hue numb
   - If several are open, a small window asks which one (press 1, 2, 3… or click).
 - **Self-repair.** Every time you open an extra account from its shortcut, the session links are
   checked and repaired. This covers a Claude update replacing them.
+- **Claude updates.** Windows closes every Claude window to install a Claude update, then reopens
+  only your normal Claude. The background helper notices when an update closed an extra account
+  and opens that account again once the update is installed. Closing it yourself still closes it.
 
 ## Good to know
 

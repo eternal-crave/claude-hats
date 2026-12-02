@@ -66,10 +66,14 @@ function Get-CAAccent([double]$Hue) {
 
 # ---------- Claude itself ----------
 
-function Get-CAClaudeApp {
-    $pkg = Get-AppxPackage -Name 'Claude' -ErrorAction SilentlyContinue |
+function Get-CAClaudePackage {
+    Get-AppxPackage -Name 'Claude' -ErrorAction SilentlyContinue |
         Where-Object { $_.PackageFamilyName -like 'Claude_*' -and $_.Publisher -like '*O="Anthropic, PBC"*' } |
         Sort-Object { [version]$_.Version } -Descending | Select-Object -First 1
+}
+
+function Get-CAClaudeApp {
+    $pkg = Get-CAClaudePackage
     if (-not $pkg) { return $null }
     $manifest = Get-Content (Join-Path $pkg.InstallLocation 'AppxManifest.xml') -Raw
     $alias = [regex]::Matches($manifest, 'Alias="([^"]+)"') | ForEach-Object { $_.Groups[1].Value } |
